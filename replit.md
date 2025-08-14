@@ -1,6 +1,13 @@
 # Overview
 
-xyzOrganics is a lightweight single-page React e-commerce website for an organic vegetable brand. The application provides a complete shopping experience with a product catalog of 20 organic vegetables, shopping cart functionality, voucher discount system, and order placement with email notifications. Built with modern React patterns using TypeScript, the application emphasizes clean design with an emerald green nature theme and responsive mobile-first approach.
+xyzOrganics is a lightweight single-page React e-commerce website for an organic vegetable brand. The application provides a complete shopping experience with a product catalog of 20 organic vegetables, enhanced shopping cart functionality with quantity controls, voucher discount system, and order placement with email notifications. Built with modern React patterns using TypeScript, the application emphasizes clean design with an emerald green nature theme and responsive mobile-first approach.
+
+## Recent Changes (August 2025)
+- Enhanced product cards with quantity controls (+/- buttons) and visual quantity indicators
+- Added real-time cart quantity display on product cards  
+- Implemented proper EmailJS integration with customer and seller email templates
+- Created comprehensive EmailJS setup documentation (EMAILJS_SETUP.md)
+- Fixed API routes and storage implementation for complete functionality
 
 # User Preferences
 

@@ -131,7 +131,7 @@ export default function Home() {
       emailjs.init(EMAILJS_CONFIG.PUBLIC_KEY);
 
       // Format order items for email
-      const formatOrderItems = (items: any[]) => {
+      const formatOrderItems = (items: CartItem[]) => {
         return items.map(item => 
           `• ${item.name} - Qty: ${item.quantity} - ₹${item.price} each`
         ).join('\n');
@@ -149,7 +149,7 @@ export default function Home() {
           order_id: order.id,
           order_total: `₹${order.total}`,
           delivery_date: order.deliveryDate,
-          order_items: formatOrderItems(order.items),
+          order_items: formatOrderItems(order.items as CartItem[]),
           customer_address: order.address,
           customer_phone: order.phoneNumber,
           message: `Thank you for your order! We'll deliver your fresh organic vegetables on ${order.deliveryDate}.`,
@@ -172,7 +172,7 @@ export default function Home() {
           order_id: order.id,
           order_total: `₹${order.total}`,
           delivery_date: order.deliveryDate,
-          order_items: formatOrderItems(order.items),
+          order_items: formatOrderItems(order.items as CartItem[]),
           comments: order.comments || "No additional comments",
           message: `New order received from ${order.customerName}. Please prepare for delivery on ${order.deliveryDate}.`,
         }
@@ -212,6 +212,23 @@ export default function Home() {
       title: `${product.name} added to cart!`,
       description: "Item has been added to your shopping cart.",
     });
+  };
+
+  const getProductQuantityInCart = (productId: string): number => {
+    const item = cart.find(item => item.id === productId);
+    return item ? item.quantity : 0;
+  };
+
+  const addProductToCart = (product: Product) => {
+    addToCart(product);
+  };
+
+  const removeProductFromCart = (productId: string, quantity: number) => {
+    if (quantity <= 1) {
+      removeFromCart(productId);
+    } else {
+      updateQuantity(productId, quantity - 1);
+    }
   };
 
   const removeFromCart = (productId: string) => {
@@ -464,28 +481,62 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {products.map((product) => (
-              <Card key={product.id} className="group hover:shadow-xl transition-shadow border border-slate-200 overflow-hidden">
-                <div className="aspect-[4/3] overflow-hidden">
-                  <img 
-                    src={product.image} 
-                    alt={product.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-                <CardContent className="p-6">
-                  <h4 className="text-lg font-semibold text-slate-900 mb-2">{product.name}</h4>
-                  <p className="text-2xl font-bold text-emerald-600 mb-4">₹{product.price}/kg</p>
-                  <Button
-                    onClick={() => addToCart(product)}
-                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
-                  >
-                    <Plus className="mr-2" size={16} />
-                    Add to Cart
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
+            {products.map((product) => {
+              const quantityInCart = getProductQuantityInCart(product.id);
+              
+              return (
+                <Card key={product.id} className="group hover:shadow-xl transition-shadow border border-slate-200 overflow-hidden">
+                  <div className="aspect-[4/3] overflow-hidden relative">
+                    <img 
+                      src={product.image} 
+                      alt={product.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                    {quantityInCart > 0 && (
+                      <div className="absolute top-2 right-2 bg-emerald-600 text-white text-sm font-semibold px-2 py-1 rounded-full">
+                        {quantityInCart}
+                      </div>
+                    )}
+                  </div>
+                  <CardContent className="p-6">
+                    <h4 className="text-lg font-semibold text-slate-900 mb-2">{product.name}</h4>
+                    <p className="text-2xl font-bold text-emerald-600 mb-4">₹{product.price}/kg</p>
+                    
+                    {quantityInCart === 0 ? (
+                      <Button
+                        onClick={() => addProductToCart(product)}
+                        className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+                      >
+                        <Plus className="mr-2" size={16} />
+                        Add to Cart
+                      </Button>
+                    ) : (
+                      <div className="flex items-center justify-between gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => removeProductFromCart(product.id, quantityInCart)}
+                          className="flex-1 border-emerald-600 text-emerald-600 hover:bg-emerald-50"
+                        >
+                          <Minus size={16} />
+                        </Button>
+                        <span className="text-lg font-semibold text-slate-900 min-w-[2rem] text-center">
+                          {quantityInCart}
+                        </span>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => addProductToCart(product)}
+                          className="flex-1 border-emerald-600 text-emerald-600 hover:bg-emerald-50"
+                        >
+                          <Plus size={16} />
+                        </Button>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         </div>
       </section>
