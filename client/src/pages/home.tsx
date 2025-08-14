@@ -159,6 +159,7 @@ export default function Home() {
         to_name: order.customerName,
         to_email: order.email,
         from_name: "xyzOrganics",
+        reply_to: order.email,
         customer_name: order.customerName,
         order_id: order.id,
         order_total: `₹${order.total}`,
@@ -182,8 +183,9 @@ export default function Home() {
 
       const sellerEmailParams = {
         to_name: "xyzOrganics Team",
-        to_email: "hello@xyzorganics.com",
+        to_email: import.meta.env.VITE_SELLER_EMAIL_ADDRESS || "hello@xyzorganics.com",
         from_name: "Order System",
+        reply_to: order.email,
         customer_name: order.customerName,
         customer_email: order.email,
         customer_phone: order.phoneNumber,
