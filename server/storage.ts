@@ -90,6 +90,7 @@ export class MemStorage implements IStorage {
       status: insertOrder.status || "pending",
       companyName: insertOrder.companyName || null,
       comments: insertOrder.comments || null,
+      discount: insertOrder.discount || 0,
       createdAt: new Date(),
     };
     this.orders.set(id, order);

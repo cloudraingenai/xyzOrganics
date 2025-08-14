@@ -17,24 +17,22 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { apiRequest } from "@/lib/queryClient";
 import type { Product, Order } from "@shared/schema";
+import emailjs from "@emailjs/browser";
 
-// EmailJS - Add your configuration here
-// Replace these with your actual EmailJS configuration values
+// EmailJS Configuration
+// To enable email functionality, you need to:
+// 1. Sign up at https://www.emailjs.com/
+// 2. Create a service (Gmail, Outlook, etc.)
+// 3. Create an email template
+// 4. Get your service ID, template ID, and public key
+// 5. Replace the values below or set them as environment variables
+
 const EMAILJS_CONFIG = {
-  SERVICE_ID: import.meta.env.VITE_EMAILJS_SERVICE_ID || "your_service_id",
-  TEMPLATE_ID: import.meta.env.VITE_EMAILJS_TEMPLATE_ID || "your_template_id", 
-  PUBLIC_KEY: import.meta.env.VITE_EMAILJS_PUBLIC_KEY || "your_public_key",
+  SERVICE_ID: import.meta.env.VITE_EMAILJS_SERVICE_ID || "service_placeholder",
+  TEMPLATE_ID_CUSTOMER: import.meta.env.VITE_EMAILJS_TEMPLATE_ID_CUSTOMER || "template_customer",
+  TEMPLATE_ID_SELLER: import.meta.env.VITE_EMAILJS_TEMPLATE_ID_SELLER || "template_seller", 
+  PUBLIC_KEY: import.meta.env.VITE_EMAILJS_PUBLIC_KEY || "public_key_placeholder",
 };
-
-// EmailJS type declaration
-declare global {
-  interface Window {
-    emailjs: {
-      init: (publicKey: string) => void;
-      send: (serviceId: string, templateId: string, templateParams: any, publicKey?: string) => Promise<any>;
-    };
-  }
-}
 
 interface CartItem {
   id: string;
@@ -129,58 +127,64 @@ export default function Home() {
 
   const sendOrderEmails = async (order: Order) => {
     try {
-      // Load EmailJS if not already loaded
-      if (typeof window !== 'undefined' && !window.emailjs) {
-        const script = document.createElement('script');
-        script.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js';
-        document.head.appendChild(script);
-        await new Promise((resolve) => {
-          script.onload = resolve;
-        });
-        if (window.emailjs) {
-          window.emailjs.init(EMAILJS_CONFIG.PUBLIC_KEY);
-        }
-      }
+      // Initialize EmailJS
+      emailjs.init(EMAILJS_CONFIG.PUBLIC_KEY);
+
+      // Format order items for email
+      const formatOrderItems = (items: any[]) => {
+        return items.map(item => 
+          `• ${item.name} - Qty: ${item.quantity} - ₹${item.price} each`
+        ).join('\n');
+      };
 
       // Send confirmation email to customer
-      await window.emailjs.send(
+      await emailjs.send(
         EMAILJS_CONFIG.SERVICE_ID,
-        EMAILJS_CONFIG.TEMPLATE_ID,
+        EMAILJS_CONFIG.TEMPLATE_ID_CUSTOMER,
         {
+          to_name: order.customerName,
           to_email: order.email,
+          from_name: "xyzOrganics",
           customer_name: order.customerName,
           order_id: order.id,
           order_total: `₹${order.total}`,
           delivery_date: order.deliveryDate,
-          order_items: JSON.stringify(order.items),
-        },
-        EMAILJS_CONFIG.PUBLIC_KEY
+          order_items: formatOrderItems(order.items),
+          customer_address: order.address,
+          customer_phone: order.phoneNumber,
+          message: `Thank you for your order! We'll deliver your fresh organic vegetables on ${order.deliveryDate}.`,
+        }
       );
 
       // Send order notification to seller
-      await window.emailjs.send(
+      await emailjs.send(
         EMAILJS_CONFIG.SERVICE_ID,
-        EMAILJS_CONFIG.TEMPLATE_ID,
+        EMAILJS_CONFIG.TEMPLATE_ID_SELLER,
         {
-          to_email: "hello@xyzorganics.com", // Seller email
+          to_name: "xyzOrganics Team",
+          to_email: "hello@xyzorganics.com",
+          from_name: "Order System",
           customer_name: order.customerName,
           customer_email: order.email,
           customer_phone: order.phoneNumber,
           customer_address: order.address,
+          company_name: order.companyName || "Not provided",
           order_id: order.id,
           order_total: `₹${order.total}`,
           delivery_date: order.deliveryDate,
-          order_items: JSON.stringify(order.items),
+          order_items: formatOrderItems(order.items),
           comments: order.comments || "No additional comments",
-        },
-        EMAILJS_CONFIG.PUBLIC_KEY
+          message: `New order received from ${order.customerName}. Please prepare for delivery on ${order.deliveryDate}.`,
+        }
       );
+
+      console.log("Emails sent successfully");
     } catch (error) {
       console.error("Failed to send emails:", error);
       toast({
-        title: "Order placed",
-        description: "Order was successful but email confirmation failed.",
-        variant: "destructive",
+        title: "Order placed successfully",
+        description: "Email notifications are not configured yet. Order was saved successfully.",
+        variant: "default",
       });
     }
   };
