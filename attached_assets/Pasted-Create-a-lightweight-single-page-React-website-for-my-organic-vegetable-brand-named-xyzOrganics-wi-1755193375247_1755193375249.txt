@@ -1,0 +1,51 @@
+Create a lightweight single-page React website for my organic vegetable brand named "xyzOrganics" with the following requirements:
+
+1. **Tech stack**  
+   - React (JavaScript or TypeScript) with Vite for fast development.  
+   - Tailwind CSS for styling.  
+   - shadcn/ui components (with the 'emerald' color theme) for a clean UI.  
+
+2. **General features**  
+   - No login or authentication required.  
+   - Keep the website lightweight but visually appealing, with a nature/organic theme using shades of green (emerald).  
+   - Responsive design so it looks good on mobile and desktop.  
+
+3. **Product catalog**  
+   - Display **20 vegetable products** in a grid, 4 items per row.  
+   - Each product should have:
+       - Name
+       - Image (use royalty-free vegetable images or placeholder images)
+       - Price (dummy price is fine)
+       - "Add to Cart" button  
+   - List of products:
+     Baby Corn, Beans, Beetroot, Bell pepper, Brinjal, Broccoli, Cabbage, Capsicum, Carrot, Cauliflower, Chilli, Coriander, Cucumber, Garlic, Ginger, Onion, Potato, Spinach, Spring Onion, Tomato.
+
+4. **Shopping cart**  
+   - A cart section showing:
+       - List of selected items with quantity
+       - Individual prices
+       - Total price calculation
+       - Input for voucher code to apply a discount (e.g., 10% off if code matches "SAVE10")  
+
+5. **Buy Now / Order form**  
+   - When clicking "Buy Now", open a form asking:
+       - Full Name
+       - Business/Company Name
+       - Email
+       - Phone Number
+       - Address
+       - Expected Delivery Date
+       - Additional Comments
+   - The form should be validated before submission.  
+
+6. **EmailJS integration**  
+   - On form submission:
+       - Send an automated "Order Received" confirmation email to the Buyer.
+       - Send a copy of the order details to the Seller.  
+     (Use EmailJS for sending emails directly without a backend.)  
+
+7. **Other**  
+   - Use minimal dependencies for faster loading.  
+   - Keep components modular and clean.  
+   - Provide clear instructions on where to put EmailJS service ID, template ID, and public key in the code.
+
