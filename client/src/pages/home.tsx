@@ -127,6 +127,24 @@ export default function Home() {
 
   const sendOrderEmails = async (order: Order) => {
     try {
+      console.log("Starting email send process...");
+      console.log("EmailJS Config:", {
+        serviceId: EMAILJS_CONFIG.SERVICE_ID,
+        customerTemplateId: EMAILJS_CONFIG.TEMPLATE_ID_CUSTOMER,
+        sellerTemplateId: EMAILJS_CONFIG.TEMPLATE_ID_SELLER,
+        publicKey: EMAILJS_CONFIG.PUBLIC_KEY ? "***configured***" : "missing"
+      });
+
+      // Check if credentials are properly configured
+      if (
+        EMAILJS_CONFIG.SERVICE_ID === "service_placeholder" ||
+        EMAILJS_CONFIG.TEMPLATE_ID_CUSTOMER === "template_customer" ||
+        EMAILJS_CONFIG.TEMPLATE_ID_SELLER === "template_seller" ||
+        EMAILJS_CONFIG.PUBLIC_KEY === "public_key_placeholder"
+      ) {
+        throw new Error("EmailJS credentials are not properly configured. Please update your environment variables.");
+      }
+
       // Initialize EmailJS
       emailjs.init(EMAILJS_CONFIG.PUBLIC_KEY);
 
@@ -137,53 +155,81 @@ export default function Home() {
         ).join('\n');
       };
 
+      const customerEmailParams = {
+        to_name: order.customerName,
+        to_email: order.email,
+        from_name: "xyzOrganics",
+        customer_name: order.customerName,
+        order_id: order.id,
+        order_total: `₹${order.total}`,
+        delivery_date: order.deliveryDate,
+        order_items: formatOrderItems(order.items as CartItem[]),
+        customer_address: order.address,
+        customer_phone: order.phoneNumber,
+        message: `Thank you for your order! We'll deliver your fresh organic vegetables on ${order.deliveryDate}.`,
+      };
+
+      console.log("Sending customer email...", customerEmailParams);
+
       // Send confirmation email to customer
-      await emailjs.send(
+      const customerResult = await emailjs.send(
         EMAILJS_CONFIG.SERVICE_ID,
         EMAILJS_CONFIG.TEMPLATE_ID_CUSTOMER,
-        {
-          to_name: order.customerName,
-          to_email: order.email,
-          from_name: "xyzOrganics",
-          customer_name: order.customerName,
-          order_id: order.id,
-          order_total: `₹${order.total}`,
-          delivery_date: order.deliveryDate,
-          order_items: formatOrderItems(order.items as CartItem[]),
-          customer_address: order.address,
-          customer_phone: order.phoneNumber,
-          message: `Thank you for your order! We'll deliver your fresh organic vegetables on ${order.deliveryDate}.`,
-        }
+        customerEmailParams
       );
+
+      console.log("Customer email sent successfully:", customerResult);
+
+      const sellerEmailParams = {
+        to_name: "xyzOrganics Team",
+        to_email: "hello@xyzorganics.com",
+        from_name: "Order System",
+        customer_name: order.customerName,
+        customer_email: order.email,
+        customer_phone: order.phoneNumber,
+        customer_address: order.address,
+        company_name: order.companyName || "Not provided",
+        order_id: order.id,
+        order_total: `₹${order.total}`,
+        delivery_date: order.deliveryDate,
+        order_items: formatOrderItems(order.items as CartItem[]),
+        comments: order.comments || "No additional comments",
+        message: `New order received from ${order.customerName}. Please prepare for delivery on ${order.deliveryDate}.`,
+      };
+
+      console.log("Sending seller email...", sellerEmailParams);
 
       // Send order notification to seller
-      await emailjs.send(
+      const sellerResult = await emailjs.send(
         EMAILJS_CONFIG.SERVICE_ID,
         EMAILJS_CONFIG.TEMPLATE_ID_SELLER,
-        {
-          to_name: "xyzOrganics Team",
-          to_email: "hello@xyzorganics.com",
-          from_name: "Order System",
-          customer_name: order.customerName,
-          customer_email: order.email,
-          customer_phone: order.phoneNumber,
-          customer_address: order.address,
-          company_name: order.companyName || "Not provided",
-          order_id: order.id,
-          order_total: `₹${order.total}`,
-          delivery_date: order.deliveryDate,
-          order_items: formatOrderItems(order.items as CartItem[]),
-          comments: order.comments || "No additional comments",
-          message: `New order received from ${order.customerName}. Please prepare for delivery on ${order.deliveryDate}.`,
-        }
+        sellerEmailParams
       );
 
-      console.log("Emails sent successfully");
+      console.log("Seller email sent successfully:", sellerResult);
+      console.log("All emails sent successfully!");
+      
     } catch (error) {
       console.error("Failed to send emails:", error);
+      
+      // Show different messages based on error type
+      let errorMessage = "Email notifications are not configured yet. Order was saved successfully.";
+      
+      if (error instanceof Error) {
+        if (error.message.includes("credentials are not properly configured")) {
+          errorMessage = "Email setup incomplete. Please configure your EmailJS credentials in the Secrets tab.";
+        } else if (error.message.includes("Invalid template ID") || error.message.includes("template not found")) {
+          errorMessage = "Email templates not found. Please create email templates in your EmailJS dashboard.";
+        } else if (error.message.includes("Invalid service ID") || error.message.includes("service not found")) {
+          errorMessage = "Email service not found. Please check your EmailJS service configuration.";
+        } else {
+          errorMessage = `Email error: ${error.message}`;
+        }
+      }
+      
       toast({
         title: "Order placed successfully",
-        description: "Email notifications are not configured yet. Order was saved successfully.",
+        description: errorMessage,
         variant: "default",
       });
     }
